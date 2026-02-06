@@ -63,7 +63,14 @@ namespace S7SvrSim.ViewModels.Signals.SetBoxVM
             {
                 if (Signal != null && Signal.Address != null && Signal.Address.IsValid())
                 {
-                    var block = Signal.Address.AreaKind == AreaKind.DB ? blockFactory.GetDataBlockService(Signal.Address.DbIndex) : blockFactory.GetMemoryBlockService();
+                    var block = Signal.Address.AreaKind switch
+                    {
+                        AreaKind.DB => blockFactory.GetDataBlockService(Signal.Address.DbIndex),
+                        AreaKind.MB => blockFactory.GetMemoryBlockService(),
+                        AreaKind.IB => blockFactory.GetInputBlockService(),
+                        AreaKind.QB => blockFactory.GetOutputBlockService(),
+                        _ => blockFactory.GetMemoryBlockService()
+                    };
                     Signal.SetValue(block, Value);
                 }
                 InvokeAfterSetValue();
