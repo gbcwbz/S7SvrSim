@@ -58,6 +58,12 @@ internal class S7ServerService : IDisposable, IS7ServerService
                     case AreaKind.MB:
                         this.S7Server.RegisterArea(FutureTech.Snap7.S7Server.srvAreaMK, area.BlockNumber, ref buffer, area.BlockSize);
                         break;
+                    case AreaKind.IB:
+                        this.S7Server.RegisterArea(FutureTech.Snap7.S7Server.srvAreaPE, area.BlockNumber, ref buffer, area.BlockSize);
+                        break;
+                    case AreaKind.QB:
+                        this.S7Server.RegisterArea(FutureTech.Snap7.S7Server.srvAreaPA, area.BlockNumber, ref buffer, area.BlockSize);
+                        break;
                     default:
                         throw new NotImplementedException($"未知的区域类型={area}");
                 }

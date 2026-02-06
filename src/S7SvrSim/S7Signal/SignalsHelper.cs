@@ -61,9 +61,14 @@ namespace S7SvrSim.S7Signal
                         continue;
                     }
 
-                    var block = signal.Address.AreaKind == S7Svr.Simulator.ViewModels.AreaKind.DB ?
-                        blockProvider.GetDataBlockService(signal.Address.DbIndex) :
-                        blockProvider.GetMemoryBlockService();
+                    var block = signal.Address.AreaKind switch
+                    {
+                        S7Svr.Simulator.ViewModels.AreaKind.DB => blockProvider.GetDataBlockService(signal.Address.DbIndex),
+                        S7Svr.Simulator.ViewModels.AreaKind.MB => blockProvider.GetMemoryBlockService(),
+                        S7Svr.Simulator.ViewModels.AreaKind.IB => blockProvider.GetInputBlockService(),
+                        S7Svr.Simulator.ViewModels.AreaKind.QB => blockProvider.GetOutputBlockService(),
+                        _ => blockProvider.GetMemoryBlockService()
+                    };
                     try
                     {
                         if (signal is BoolSignal boolSignal)

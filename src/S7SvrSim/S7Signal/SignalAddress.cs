@@ -40,6 +40,14 @@ namespace S7SvrSim.S7Signal
                 {
                     AreaKind = AreaKind.MB;
                 }
+                else if (dbStr.ToUpper() == "IB" || dbStr.ToUpper() == "I")
+                {
+                    AreaKind = AreaKind.IB;
+                }
+                else if (dbStr.ToUpper() == "QB" || dbStr.ToUpper() == "Q")
+                {
+                    AreaKind = AreaKind.QB;
+                }
                 else
                 {
                     AreaKind = AreaKind.DB;
@@ -102,15 +110,27 @@ namespace S7SvrSim.S7Signal
             return DbIndex >= 0 && Index >= 0 && (HideOffset || Offset >= 0);
         }
 
+        private string GetAreaPrefix()
+        {
+            return AreaKind switch
+            {
+                AreaKind.DB => $"DB{DbIndex}",
+                AreaKind.MB => "MB",
+                AreaKind.IB => "IB",
+                AreaKind.QB => "QB",
+                _ => $"DB{DbIndex}"
+            };
+        }
+
         public override string ToString()
         {
             if (HideOffset)
             {
-                return $"{(AreaKind == AreaKind.DB ? $"DB{DbIndex}" : "MB")}.{Index}";
+                return $"{GetAreaPrefix()}.{Index}";
             }
             else
             {
-                return $"{(AreaKind == AreaKind.DB ? $"DB{DbIndex}" : "MB")}.{Index}.{Offset}";
+                return $"{GetAreaPrefix()}.{Index}.{Offset}";
             }
         }
 
@@ -133,7 +153,7 @@ namespace S7SvrSim.S7Signal
 
             if (AreaKind != other.AreaKind)
             {
-                return AreaKind == AreaKind.DB ? -1 : 1;
+                return (int)AreaKind - (int)other.AreaKind;
             }
 
             if (AreaKind == AreaKind.DB)
@@ -173,7 +193,7 @@ namespace S7SvrSim.S7Signal
             {
                 return address1 is null && address2 is null;
             }
-            return (address1.AreaKind == address2.AreaKind && (address1.AreaKind == AreaKind.MB || address1.DbIndex == address2.DbIndex)) && address1.Index == address2.Index && address1.Offset == address2.Offset;
+            return (address1.AreaKind == address2.AreaKind && (address1.AreaKind != AreaKind.DB || address1.DbIndex == address2.DbIndex)) && address1.Index == address2.Index && address1.Offset == address2.Offset;
         }
 
         public static bool operator !=(SignalAddress address1, SignalAddress address2)

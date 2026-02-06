@@ -98,7 +98,11 @@ namespace S7SvrSim.ViewModels
                 {
                     if (signalAddressUesd.TryGetAddressUsed(s.Value, out var addressUsed))
                     {
-                        var config = runningVM.AreaConfigs.FirstOrDefault(ac => (ac.AreaKind == AreaKind.MB && s.Value.Address?.AreaKind == AreaKind.MB) || (ac.AreaKind == AreaKind.DB && s.Value.Address?.AreaKind == AreaKind.DB && ac.BlockNumber == s.Value.Address?.DbIndex));
+                        var config = runningVM.AreaConfigs.FirstOrDefault(ac => 
+                            (ac.AreaKind == AreaKind.MB && s.Value.Address?.AreaKind == AreaKind.MB) || 
+                            (ac.AreaKind == AreaKind.DB && s.Value.Address?.AreaKind == AreaKind.DB && ac.BlockNumber == s.Value.Address?.DbIndex) ||
+                            (ac.AreaKind == AreaKind.IB && s.Value.Address?.AreaKind == AreaKind.IB) ||
+                            (ac.AreaKind == AreaKind.QB && s.Value.Address?.AreaKind == AreaKind.QB));
                         return config != null && config.BlockSize > (s.Value.Address?.Index + addressUsed.IndexSize);
                     }
                     return false;

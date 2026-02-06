@@ -14,6 +14,8 @@ namespace S7Svr.Simulator.ViewModels
     {
         DB = 0,
         MB = 1,
+        IB = 2,  // Input (PE)
+        QB = 3,  // Output (PA)
     }
 
     /// <summary>

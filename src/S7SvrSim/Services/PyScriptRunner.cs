@@ -20,15 +20,19 @@ namespace S7SvrSim.Services
     {
         private readonly IS7DataBlockService _db;
         private readonly IS7MBlock _mb;
+        private readonly IS7IBlock _ib;
+        private readonly IS7QBlock _qb;
         private readonly IS7ServerService _server;
         private readonly MsgLoggerVM _loggerVM;
         private readonly ILogger<PyScriptRunner> _logger;
         public ScriptEngine PyEngine { get; }
 
-        public PyScriptRunner(IS7DataBlockService db, IS7MBlock mb, IS7ServerService server, ILogger<PyScriptRunner> logger)
+        public PyScriptRunner(IS7DataBlockService db, IS7MBlock mb, IS7IBlock ib, IS7QBlock qb, IS7ServerService server, ILogger<PyScriptRunner> logger)
         {
             this._db = db;
             this._mb = mb;
+            this._ib = ib;
+            this._qb = qb;
             this._server = server;
             this._loggerVM =  Locator.Current.GetRequiredService<MsgLoggerVM>(); 
             this._logger = logger;
@@ -52,6 +56,8 @@ namespace S7SvrSim.Services
             pyScope.SetVariable("Server", this._server);
             pyScope.SetVariable("DB", this._db);
             pyScope.SetVariable("MB", this._mb);
+            pyScope.SetVariable("IB", this._ib);
+            pyScope.SetVariable("QB", this._qb);
 
             pyScope.SetVariable("Logger", this._loggerVM);
             pyScope.SetVariable("__PY_ENGINE__", this.PyEngine);
@@ -68,7 +74,7 @@ namespace S7SvrSim.Services
             var func = pyScope.GetVariable<Action<S7Context>>("main");
             if(func is not null)
             {
-                var ctx = new S7Context(this._db, this._mb, this._loggerVM, token);
+                var ctx = new S7Context(this._db, this._mb, this._ib, this._qb, this._loggerVM, token);
                 func(ctx);
             }
         }
@@ -78,7 +84,9 @@ namespace S7SvrSim.Services
 
 public record S7Context(
     IS7DataBlockService DBService, 
-    IS7MBlock MB, 
+    IS7MBlock MB,
+    IS7IBlock IB,
+    IS7QBlock QB,
     MsgLoggerVM Logger, 
     CancellationToken CancellationToken
     );
