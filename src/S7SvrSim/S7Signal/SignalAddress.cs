@@ -43,16 +43,20 @@ namespace S7SvrSim.S7Signal
                 else
                 {
                     AreaKind = AreaKind.DB;
-                    DbIndex = string.IsNullOrWhiteSpace(dbStr) ? 0 : (dbStr.StartsWith("DB", StringComparison.OrdinalIgnoreCase) ? int.Parse(dbStr.Substring(2)) : int.Parse(dbStr));
+                    if (!string.IsNullOrWhiteSpace(dbStr))
+                    {
+                        var numStr = dbStr.StartsWith("DB", StringComparison.OrdinalIgnoreCase) ? dbStr.Substring(2) : dbStr;
+                        DbIndex = int.TryParse(numStr, out var dbVal) ? dbVal : 0;
+                    }
                 }
             }
             if (splits.Length >= 2)
             {
-                Index = string.IsNullOrWhiteSpace(splits[1]) ? 0 : int.Parse(splits[1]);
+                Index = string.IsNullOrWhiteSpace(splits[1]) ? 0 : (int.TryParse(splits[1], out var idxVal) ? idxVal : 0);
             }
             if (splits.Length >= 3)
             {
-                Offset = string.IsNullOrWhiteSpace(splits[2]) ? (byte)0 : byte.Parse(splits[2]);
+                Offset = string.IsNullOrWhiteSpace(splits[2]) ? (byte)0 : (byte.TryParse(splits[2], out var offVal) ? offVal : (byte)0);
             }
         }
 

@@ -2,6 +2,7 @@
 using S7SvrSim.Services;
 using System;
 using System.Collections.ObjectModel;
+using System.Net;
 
 namespace S7Svr.Simulator.ViewModels
 {
@@ -40,7 +41,12 @@ namespace S7Svr.Simulator.ViewModels
 
         internal void SetIpAddress(object value)
         {
-            IpAddress = (string)value;
+            var ipStr = (string)value;
+            if (!string.IsNullOrWhiteSpace(ipStr) && !IPAddress.TryParse(ipStr, out _))
+            {
+                throw new ArgumentException($"Invalid IP address: {ipStr}");
+            }
+            IpAddress = ipStr;
             this.RaisePropertyChanged(nameof(IpAddress));
         }
     }
