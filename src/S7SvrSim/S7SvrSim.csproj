@@ -13,7 +13,7 @@
 	<PyPreDefinedLibFolderName>predefined</PyPreDefinedLibFolderName>
   </PropertyGroup>
   <ItemGroup>
-    <ContentWithTargetPath Include="E:\nuget\packages\ironpython.stdlib\3.4.1\contentFiles\any\any\Lib\**\*.*">
+    <ContentWithTargetPath Include="$(NuGetPackageRoot)ironpython.stdlib/3.4.1/contentFiles/any/any/Lib/**/*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <TargetPath>$(PyStdLibFolderName)\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
     </ContentWithTargetPath>

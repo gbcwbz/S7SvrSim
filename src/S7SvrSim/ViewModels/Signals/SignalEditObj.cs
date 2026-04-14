@@ -232,9 +232,21 @@ namespace S7SvrSim.ViewModels
 
         public static IEnumerable<SignalEditObj> FromXml(this string xml, SignalsHelper helper)
         {
+            if (string.IsNullOrWhiteSpace(xml))
+                throw new ArgumentException("XML content cannot be null or empty.", nameof(xml));
+
             var serialize = new XmlSerializer(typeof(List<SignalItem>));
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
-            var result = serialize.Deserialize(stream);
+
+            object result;
+            try
+            {
+                result = serialize.Deserialize(stream);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new InvalidOperationException($"Failed to deserialize signal XML: {ex.InnerException?.Message ?? ex.Message}", ex);
+            }
 
             if (result == null) throw new Exception("解析为空");
 

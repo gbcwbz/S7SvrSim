@@ -46,6 +46,13 @@ namespace S7SvrSim.Services
 
         public void RunFile(ScriptScope pyScope, string scriptpath, CancellationToken token)
         {
+            if (string.IsNullOrWhiteSpace(scriptpath))
+                throw new ArgumentException("Script path cannot be null or empty.", nameof(scriptpath));
+
+            var fullPath = Path.GetFullPath(scriptpath);
+            if (!File.Exists(fullPath))
+                throw new FileNotFoundException($"Script file not found: {fullPath}");
+
             pyScope.SetVariable("s7_server_svc", this._db);
             pyScope.SetVariable("S7", this._db);
 
@@ -54,12 +61,11 @@ namespace S7SvrSim.Services
             pyScope.SetVariable("MB", this._mb);
 
             pyScope.SetVariable("Logger", this._loggerVM);
-            pyScope.SetVariable("__PY_ENGINE__", this.PyEngine);
 
             pyScope.SetVariable("ct", token);
 
 
-            var source = PyEngine.CreateScriptSourceFromFile(scriptpath);
+            var source = PyEngine.CreateScriptSourceFromFile(fullPath);
             var code = source.Compile();
 
             code.Execute(pyScope);

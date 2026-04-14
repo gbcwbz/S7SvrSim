@@ -113,7 +113,7 @@ namespace S7SvrSim.ViewModels
 
         public void OpenProjectFolder()
         {
-            Process.Start("explorer.exe", $"/select,{currentProject.Path}");
+            Process.Start("explorer.exe", $"/select,\"{currentProject.Path}\"");
         }
 
         public void NewProject()
