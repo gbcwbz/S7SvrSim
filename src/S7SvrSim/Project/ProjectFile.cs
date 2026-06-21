@@ -30,6 +30,20 @@ namespace S7SvrSim.Project
             return ScanSpan != 50;
         }
 
+        public int MinResponseDelayMs { get; set; }
+
+        public bool ShouldSerializeMinResponseDelayMs()
+        {
+            return MinResponseDelayMs != 0;
+        }
+
+        public int MaxResponseDelayMs { get; set; }
+
+        public bool ShouldSerializeMaxResponseDelayMs()
+        {
+            return MaxResponseDelayMs != 0;
+        }
+
         [XmlElement("AreaConfig")]
         public List<AreaConfig> AreaConfigs { get; set; } = new List<AreaConfig>();
 

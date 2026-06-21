@@ -134,6 +134,7 @@ namespace S7SvrSim.Services.Project
                 BlockSize = config.BlockSize,
             }));
             configS7Model.SetIpAddress(string.IsNullOrEmpty(ProjectFile.IpAddress) ? "127.0.0.1" : ProjectFile.IpAddress);
+            configS7Model.SetResponseDelay(ProjectFile.MinResponseDelayMs, ProjectFile.MaxResponseDelayMs);
 
             IEnumerable<string> searchPaths;
             var defaultQuery = ProjectFile.SearchPaths.Where(s => s.Equals(ProjectFile.DEFAULT_PATH_KEY, StringComparison.OrdinalIgnoreCase));
@@ -178,6 +179,7 @@ namespace S7SvrSim.Services.Project
             {
                 searchPaths = pyConfigModel.PyEngineSearchPaths.Except(defaultSearchPaths).Concat([ProjectFile.DEFAULT_PATH_KEY]);
             }
+            var minResponseDelayMs = Math.Max(0, configS7Model.MinResponseDelayMs);
 
             return new ProjectFile()
             {
@@ -189,6 +191,8 @@ namespace S7SvrSim.Services.Project
                 }).ToList(),
                 SearchPaths = searchPaths.ToList(),
                 IpAddress = configS7Model.IpAddress,
+                MinResponseDelayMs = minResponseDelayMs,
+                MaxResponseDelayMs = Math.Max(minResponseDelayMs, configS7Model.MaxResponseDelayMs),
                 SignalGroups = signalsCollection.SignalGroups.Select(sg => new SignalGroup()
                 {
                     Name = sg.Name,

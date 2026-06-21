@@ -66,6 +66,8 @@ namespace S7Svr.Simulator.ViewModels
                 return;
             }
             this.RunningVM.IpAddress = this.ConfigVM.IpAddress;
+            this.RunningVM.MinResponseDelayMs = Math.Max(0, this.ConfigVM.MinResponseDelayMs);
+            this.RunningVM.MaxResponseDelayMs = Math.Max(this.RunningVM.MinResponseDelayMs, this.ConfigVM.MaxResponseDelayMs);
             this.RunningVM.AreaConfigs.Clear();
             foreach (var config in this.ConfigVM.AreaConfigs)
             {
