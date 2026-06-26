@@ -138,6 +138,19 @@ internal class S7ServerService : IDisposable, IS7ServerService
 
         if (operation == FutureTech.Snap7.S7Server.OperationRead)
         {
+            if (tag.WordLen == FutureTech.Snap7.S7Server.S7WLBit)
+            {
+                buffer.Data ??= new byte[count];
+                if (buffer.Data.Length < count)
+                {
+                    buffer.Data = new byte[count];
+                }
+
+                Array.Clear(buffer.Data, 0, count);
+                CopyBits(item.Bytes, tag.Start, buffer.Data, 0, tag.Size);
+                return FutureTech.Snap7.S7Server.evrNoError;
+            }
+
             buffer.Data ??= new byte[count];
             if (buffer.Data.Length < count)
             {
@@ -153,6 +166,12 @@ internal class S7ServerService : IDisposable, IS7ServerService
             if (buffer.Data == null || buffer.Data.Length < count)
             {
                 return FutureTech.Snap7.S7Server.evrDataSizeMismatch;
+            }
+
+            if (tag.WordLen == FutureTech.Snap7.S7Server.S7WLBit)
+            {
+                CopyBits(buffer.Data, 0, item.Bytes, tag.Start, tag.Size);
+                return FutureTech.Snap7.S7Server.evrNoError;
             }
 
             Buffer.BlockCopy(buffer.Data, 0, item.Bytes, start, count);
@@ -205,5 +224,28 @@ internal class S7ServerService : IDisposable, IS7ServerService
             FutureTech.Snap7.S7Server.S7WLTimer => tag.Size * 2,
             _ => tag.Size,
         };
+    }
+
+    private static void CopyBits(byte[] source, int sourceBitStart, byte[] target, int targetBitStart, int bitCount)
+    {
+        for (var bitIndex = 0; bitIndex < bitCount; bitIndex++)
+        {
+            var sourceBitAddress = sourceBitStart + bitIndex;
+            var targetBitAddress = targetBitStart + bitIndex;
+            var sourceByteIndex = sourceBitAddress / 8;
+            var sourceBitIndex = sourceBitAddress % 8;
+            var targetByteIndex = targetBitAddress / 8;
+            var targetBitIndex = targetBitAddress % 8;
+            var flag = (source[sourceByteIndex] & (1 << sourceBitIndex)) != 0;
+
+            if (flag)
+            {
+                target[targetByteIndex] = (byte)(target[targetByteIndex] | (1 << targetBitIndex));
+            }
+            else
+            {
+                target[targetByteIndex] = (byte)(target[targetByteIndex] & ~(1 << targetBitIndex));
+            }
+        }
     }
 }
