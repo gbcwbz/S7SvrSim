@@ -28,6 +28,22 @@
 
 ## 安装和启动
 
+### 使用 VS2022 编译
+
+依赖由 Paket 管理。仓库根目录的 `NuGet.Config` 同时配置 VS/NuGet 的包源：`FutureTech.Snap7 0.4.3` 从 `https://baget.stdunit.com/v3/index.json` 还原，其他包从 nuget.org 还原。请保留此文件，不需要修改全局 NuGet 设置。
+
+首次编译前，在仓库根目录运行：
+
+```powershell
+Set-Location .\src
+dotnet tool restore
+dotnet paket restore
+dotnet restore .\S7SvrSim.sln
+dotnet build .\S7SvrSim.sln --no-restore
+```
+
+然后使用 VS2022 打开 `src/S7SvrSim.sln` 并编译。若 VS 已打开解决方案，修改包源后重新加载解决方案，再执行“还原 NuGet 程序包”。不要禁用 Paket 还原；`paket.dependencies` 中的源与 VS 使用的 NuGet 源是分别配置的。
+
 由于前端是使用 `WPF`开发的，故目前只能在Windows上使用（后期可能会考虑做成跨平台的，但是暂时没有这个动力）。
 
 <del>使用该工具最简单的方法是使用`ClickOnce`技术来安装，只需打开如下`URL`即可（需要Windows操作系统）：</del>
@@ -42,6 +58,30 @@
 - 设置好要监听的IP地址，
 - 配置一个或者多个`DB`的号码、大小
 - 点击 **"启动"** 按钮
+
+### 模拟 PLC 型号与字符串格式
+
+在 **配置 → 模拟 PLC** 中选择 `S7-200 SMART` 或 `S7-1200`。型号保存为 `.s7proj` 根节点的 `PlcModel` 属性，每次加载项目时重新读取。缺少该属性时默认使用 `S7-1200`，不会沿用上一个项目的型号。修改型号后需保存项目，并启动或重启服务；正在运行的服务继续使用启动时的配置。
+
+```xml
+<!-- S7-1200 -->
+<Project IpAddress="127.0.0.1" PlcModel="S71200">...</Project>
+<!-- S7-200 SMART -->
+<Project IpAddress="127.0.0.1" PlcModel="S7200Smart">...</Project>
+<!-- 未配置型号，默认 S7-1200 -->
+<Project IpAddress="127.0.0.1">...</Project>
+```
+
+| 型号 | STRING 内存布局 | 内容起始地址 | String[n] 占用 |
+| --- | --- | --- | --- |
+| S7-200 SMART | `[当前内容长度][内容...]` | 字符串地址 + 1 | n + 1 字节 |
+| S7-1200 | `[最大内容长度][当前内容长度][内容...]` | 字符串地址 + 2 | n + 2 字节 |
+
+例如 `String[10]` 写入 `ABC`：SMART 的字节开头为 `03 41 42 43`；S7-1200 为 `0A 03 41 42 43`。此规则统一应用于 DB/MB/IB/QB 的监看显示、手动读写和 Python 的 `ReadString` / `WriteString`，自动分配地址也按型号计算长度头（仍遵循配置的地址对齐和整十规则）。
+
+内容采用 ASCII 单字节编码，最大内容长度为 0~254 字节，不包含长度头；`WriteString` 的 `maxlen` 表示预留的内容容量，SMART 不会把此容量写入内存。内容超过容量、容量超限或访问越界时会报错。型号选项用于字符串布局选择，通信服务仍使用 Snap7。
+
+格式依据：[西门子 S7-200 SMART 数据格式说明](https://www.ad.siemens.com.cn/download/materialaggregation_452.html)。
 
 
 ### 操作方式

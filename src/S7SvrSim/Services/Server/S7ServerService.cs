@@ -79,7 +79,7 @@ internal class S7ServerService : IDisposable, IS7ServerService
             this.S7Server.StartTo(_runningVM.IpAddress);
 
             this._loggerVM.AddLogMsg(new LogMessage(DateTime.Now, Microsoft.Extensions.Logging.LogLevel.Information,
-                $"[+]服务启动... 响应延迟={_runningVM.MinResponseDelayMs}~{_runningVM.MaxResponseDelayMs}ms"));
+                $"[+]服务启动... PLC={_runningVM.PlcModels.First(m => m.Key == _runningVM.PlcModel).Value}，{_runningVM.StringFormatDescription}，响应延迟={_runningVM.MinResponseDelayMs}~{_runningVM.MaxResponseDelayMs}ms"));
         }
         catch (Exception ex)
         {

@@ -94,13 +94,13 @@ internal class S7MBlock : IS7MBlock
     public void WriteString(int offset, int maxlen, string str)
     {
         var buffer = GetBuffer();
-        S7.SetStringAt(buffer, offset, maxlen, str);
+        PlcStringCodec.Write(buffer, offset, maxlen, str, _runningVM.PlcModel);
     }
 
     public string ReadString(int offset)
     {
         var buffer = GetBuffer();
-        var str = S7.GetStringAt(buffer, offset);
+        var str = PlcStringCodec.Read(buffer, offset, _runningVM.PlcModel);
         return str;
     }
     #endregion

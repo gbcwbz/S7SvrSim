@@ -11,7 +11,7 @@ public class RwStringVM : RwVMBase<string>
     }
 
     [Reactive]
-    public int StringArrayMaxLength { get; set; } = 256;
+    public int StringArrayMaxLength { get; set; } = 254;
 
     protected override void CmdWrite_Impl()
     {

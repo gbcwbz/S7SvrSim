@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using S7SvrSim.ViewModels;
+using S7SvrSim.Services;
 using Splat;
 using System;
 using System.Linq;
@@ -102,7 +103,7 @@ public class S7DataBlockService : IS7DataBlockService
         var config = GetConfig(dbNumber);
 
         var buffer = config.Bytes;
-        S7.SetStringAt(buffer, offset, maxlen, str);
+        PlcStringCodec.Write(buffer, offset, maxlen, str, _runningVM.PlcModel);
     }
 
     public string ReadString(int dbNumber, int offset)
@@ -110,7 +111,7 @@ public class S7DataBlockService : IS7DataBlockService
         var config = GetConfig(dbNumber);
 
         var buffer = config.Bytes;
-        var str = S7.GetStringAt(buffer, offset);
+        var str = PlcStringCodec.Read(buffer, offset, _runningVM.PlcModel);
         return str;
     }
     #endregion

@@ -1,5 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using S7SvrSim.Services.Settings;
+using S7Svr.Simulator.ViewModels;
+using S7SvrSim.Services;
+using Splat;
 using S7SvrSim.ViewModels;
 using System;
 using System.Linq;
@@ -30,9 +33,11 @@ namespace S7SvrSim.S7Signal
     public class StringCalc : IAddressUsedCalc<StringSignal>
     {
         private bool UseTenCeiling { get; set; }
+        private readonly ConfigSnap7ServerVM config;
 
         public StringCalc(ISetting<UpdateAddressOptions> setting)
         {
+            config = Locator.Current.GetRequiredService<ConfigSnap7ServerVM>();
             setting.Value.Subscribe(options =>
             {
                 UseTenCeiling = options.StringUseTenCeiling;
@@ -41,11 +46,11 @@ namespace S7SvrSim.S7Signal
 
         public IAddressUsed CalcAddressUsed(StringSignal signal)
         {
-            var length = signal.Length;
+            var length = PlcStringCodec.StorageSize(config.PlcModel, signal.Length);
             if (UseTenCeiling)
             {
-                var remain = (length + 2) % 10;
-                var number = (length + 2) - remain;
+                var remain = length % 10;
+                var number = length - remain;
                 return new AddressUsed()
                 {
                     IndexSize = (number < 0 ? 0 : number) + (remain != 0 ? 10 : 0),
@@ -55,7 +60,7 @@ namespace S7SvrSim.S7Signal
             {
                 return new AddressUsed()
                 {
-                    IndexSize = length + 2,
+                    IndexSize = length,
                 };
             }
         }

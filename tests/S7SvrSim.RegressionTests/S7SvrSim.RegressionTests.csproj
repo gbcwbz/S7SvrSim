@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RegressionTargetFramework Condition="'$(RegressionTargetFramework)' == ''">net6.0-windows10.0.17763</RegressionTargetFramework>
+    <TargetFramework>$(RegressionTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <S7SvrSimProject Condition="'$(S7SvrSimProject)' == ''">../../src/S7SvrSim/S7SvrSim.csproj</S7SvrSimProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(S7SvrSimProject)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RegressionReferenceDirectory)' != ''">
+    <Reference Include="$(RegressionReferenceDirectory)/*.dll" Exclude="$(RegressionReferenceDirectory)/S7SvrSim.dll" />
+  </ItemGroup>
+</Project>

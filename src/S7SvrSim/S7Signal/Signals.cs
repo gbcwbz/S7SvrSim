@@ -1,5 +1,6 @@
 ﻿using S7SvrSim.Services.S7Blocks;
 using System.ComponentModel;
+using S7SvrSim.Services;
 
 namespace S7SvrSim.S7Signal
 {
@@ -265,12 +266,15 @@ namespace S7SvrSim.S7Signal
     {
         public static bool UseTenCeiling = false;
 
-        public AddressUsed AddressUse()
+        public AddressUsed AddressUse() => AddressUse(PlcModel.S71200);
+
+        public AddressUsed AddressUse(PlcModel model)
         {
+            var storageSize = PlcStringCodec.StorageSize(model, Length);
             if (UseTenCeiling)
             {
-                var remain = (Length + 2) % 10;
-                var number = (Length + 2) - remain;
+                var remain = storageSize % 10;
+                var number = storageSize - remain;
                 return new AddressUsed()
                 {
                     IndexSize = (number < 0 ? 0 : number) + (remain != 0 ? 10 : 0),
@@ -280,7 +284,7 @@ namespace S7SvrSim.S7Signal
             {
                 return new AddressUsed()
                 {
-                    IndexSize = Length + 2,
+                    IndexSize = storageSize,
                 };
             }
         }

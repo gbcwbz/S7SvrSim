@@ -1,5 +1,6 @@
 ﻿using S7Svr.Simulator.ViewModels;
 using System;
+using S7SvrSim.Services;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
@@ -22,6 +23,9 @@ namespace S7SvrSim.Project
 
         [XmlAttribute]
         public string IpAddress { get; set; }
+
+        [XmlAttribute]
+        public PlcModel PlcModel { get; set; } = PlcModel.S71200;
 
         public int ScanSpan { get; set; } = 50;
 

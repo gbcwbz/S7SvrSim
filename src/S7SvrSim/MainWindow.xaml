@@ -192,6 +192,19 @@
                     <TabItem Header="配置">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Top">
+                                <StackPanel Orientation="Horizontal" Margin="0 6 0 6">
+                                    <Label Content="模拟 PLC: " VerticalAlignment="Center" />
+                                    <ComboBox ItemsSource="{Binding ConfigVM.PlcModels}"
+                                              DisplayMemberPath="Value"
+                                              SelectedValuePath="Key"
+                                              SelectedValue="{Binding ConfigVM.PlcModel, Mode=TwoWay}"
+                                              Width="250"
+                                              VerticalAlignment="Center"
+                                              ToolTip="型号和字符串格式在启动或重启服务后生效。" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding ConfigVM.StringFormatDescription}"
+                                           Margin="8 0 8 6" TextWrapping="Wrap" />
+                                <TextBlock Text="修改型号后需启动或重启服务。" Margin="8 0 8 6" />
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="IP Address: "
                                            HorizontalAlignment="Left"

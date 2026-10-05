@@ -38,8 +38,8 @@
 
         <Label Grid.Row="1" Grid.Column="0">待写入的字符串</Label>
         <TextBox Name="txtValueWritten" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"></TextBox>
-        <Label Grid.Row="2" Grid.Column="0">最大字符串长度</Label>
-        <TextBox Name="txtMaxLength" Text="255" Grid.Row="2" Grid.Column="1"></TextBox>
+        <Label Grid.Row="2" Grid.Column="0">最大内容长度(0~254字节)</Label>
+        <TextBox Name="txtMaxLength" Text="254" Grid.Row="2" Grid.Column="1"></TextBox>
         <Button Name="btnWrite" Content="写入" HorizontalAlignment="Right" Grid.Row="2" Grid.Column="2"></Button>
     </Grid>
 

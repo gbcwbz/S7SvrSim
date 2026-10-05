@@ -135,6 +135,7 @@ namespace S7SvrSim.Services.Project
             }));
             configS7Model.SetIpAddress(string.IsNullOrEmpty(ProjectFile.IpAddress) ? "127.0.0.1" : ProjectFile.IpAddress);
             configS7Model.SetResponseDelay(ProjectFile.MinResponseDelayMs, ProjectFile.MaxResponseDelayMs);
+            configS7Model.PlcModel = ProjectFile.PlcModel;
 
             IEnumerable<string> searchPaths;
             var defaultQuery = ProjectFile.SearchPaths.Where(s => s.Equals(ProjectFile.DEFAULT_PATH_KEY, StringComparison.OrdinalIgnoreCase));
@@ -191,6 +192,7 @@ namespace S7SvrSim.Services.Project
                 }).ToList(),
                 SearchPaths = searchPaths.ToList(),
                 IpAddress = configS7Model.IpAddress,
+                PlcModel = configS7Model.PlcModel,
                 MinResponseDelayMs = minResponseDelayMs,
                 MaxResponseDelayMs = Math.Max(minResponseDelayMs, configS7Model.MaxResponseDelayMs),
                 SignalGroups = signalsCollection.SignalGroups.Select(sg => new SignalGroup()
